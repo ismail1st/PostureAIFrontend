@@ -1,45 +1,51 @@
-function ScoreCard() {
+function ScoreCard({ posture }) {
   return (
     <div className="score-card">
+
       <div className="status">
-        🟢 Good Posture
+        {posture.score >= 80 ? "🟢" : posture.score >= 60 ? "🟡" : "🔴"}{" "}
+        {posture.status}
       </div>
 
       <div className="score">
         <h3>Posture Score</h3>
-        <h1>92</h1>
+        <h1>{posture.score}</h1>
         <span>/100</span>
       </div>
 
       <div className="analysis">
+
         <div className="row">
           <span>🧠 Neck</span>
-          <strong>Excellent</strong>
+          <strong>{posture.neck}</strong>
         </div>
 
         <div className="row">
           <span>💪 Shoulders</span>
-          <strong>Slight Forward</strong>
+          <strong>{posture.shoulders}</strong>
         </div>
 
         <div className="row">
           <span>🦴 Spine</span>
-          <strong>Good</strong>
+          <strong>{posture.spine}</strong>
         </div>
 
         <div className="row">
           <span>👀 Head Alignment</span>
-          <strong>Centered</strong>
+          <strong>
+            {posture.neck === "Forward"
+              ? "Off Center"
+              : "Centered"}
+          </strong>
         </div>
+
       </div>
 
       <div className="tip">
         <h3>💡 AI Recommendation</h3>
-        <p>
-          Keep your shoulders relaxed and lift your chin slightly.
-          Maintain this posture for the best ergonomic position.
-        </p>
+        <p>{posture.recommendation}</p>
       </div>
+
     </div>
   );
 }

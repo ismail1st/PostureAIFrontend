@@ -3,16 +3,17 @@ import {
   PoseLandmarker,
 } from "@mediapipe/tasks-vision";
 
-let poseLandmarker = null;
+let detector = null;
 
 export async function loadPoseDetector() {
-  if (poseLandmarker) return poseLandmarker;
+
+  if (detector) return detector;
 
   const vision = await FilesetResolver.forVisionTasks(
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
   );
 
-  poseLandmarker = await PoseLandmarker.createFromOptions(
+  detector = await PoseLandmarker.createFromOptions(
     vision,
     {
       baseOptions: {
@@ -23,8 +24,17 @@ export async function loadPoseDetector() {
       runningMode: "VIDEO",
 
       numPoses: 1,
+
+      minPoseDetectionConfidence: 0.5,
+
+      minTrackingConfidence: 0.5,
+
+      minPosePresenceConfidence: 0.5,
+
+      outputSegmentationMasks: false,
     }
   );
 
-  return poseLandmarker;
+  return detector;
+
 }

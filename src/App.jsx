@@ -1,10 +1,22 @@
 import "./App.css";
+import { useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Camera from "./components/Camera";
 import ScoreCard from "./components/ScoreCard";
 
 function App() {
+
+  const [posture, setPosture] = useState({
+    score: 92,
+    status: "Good Posture",
+    neck: "Excellent",
+    shoulders: "Good",
+    spine: "Good",
+    recommendation:
+      "Keep your shoulders relaxed and lift your chin slightly.",
+  });
+
   return (
     <>
       <Navbar />
@@ -38,7 +50,7 @@ function App() {
               <h2>📷 Live Camera</h2>
             </div>
 
-            <Camera />
+            <Camera setPosture={setPosture} />
 
           </div>
 
@@ -48,7 +60,7 @@ function App() {
               <h2>🤖 AI Analysis</h2>
             </div>
 
-            <ScoreCard />
+            <ScoreCard posture={posture} />
 
           </div>
 
@@ -63,7 +75,7 @@ function App() {
 
           <div className="stat">
             <h3>Average Score</h3>
-            <p>92%</p>
+            <p>{posture.score}%</p>
           </div>
 
           <div className="stat">

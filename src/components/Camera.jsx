@@ -1,69 +1,138 @@
 import Webcam from "react-webcam";
 import { useEffect, useRef } from "react";
 import { loadPoseDetector } from "../utils/poseDetector";
+import { analyzePosture } from "../utils/postureAnalysis";
 
 import {
   DrawingUtils,
   PoseLandmarker,
 } from "@mediapipe/tasks-vision";
 
-function Camera() {
+function Camera({ setPosture }) {
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
 
+  const detectorRef = useRef(null);
+  const animationRef = useRef(null);
+
+  const previousLandmarks = useRef(null);
+
+  const lastVideoTime = useRef(-1);
+  const lastUiUpdate = useRef(0);
+
   useEffect(() => {
-    let animationId;
+    async function initialize() {
+      detectorRef.current = await loadPoseDetector();
+      detect();
+    }
 
-    async function runPoseDetection() {
-      const detector = await loadPoseDetector();
+    function detect() {
+      const video = webcamRef.current?.video;
+      const canvas = canvasRef.current;
 
-      const detect = () => {
-        const video = webcamRef.current?.video;
-        const canvas = canvasRef.current;
+      if (!video || !canvas || !detectorRef.current) {
+        animationRef.current = requestAnimationFrame(detect);
+        return;
+      }
 
-        if (
-          video &&
-          canvas &&
-          video.readyState === 4
-        ) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+      if (video.readyState < 2) {
+        animationRef.current = requestAnimationFrame(detect);
+        return;
+      }
 
-          const ctx = canvas.getContext("2d");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
 
-          const drawingUtils = new DrawingUtils(ctx);
+      const ctx = canvas.getContext("2d");
 
-          const results = detector.detectForVideo(
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (video.currentTime !== lastVideoTime.current) {
+        lastVideoTime.current = video.currentTime;
+
+        const results =
+          detectorRef.current.detectForVideo(
             video,
             performance.now()
           );
 
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (results.landmarks.length > 0) {
 
-          if (results.landmarks.length > 0) {
-            for (const landmarks of results.landmarks) {
-              drawingUtils.drawLandmarks(landmarks, {
-                radius: 4,
-              });
+          let landmarks = results.landmarks[0];
 
-              drawingUtils.drawConnectors(
-                landmarks,
-                PoseLandmarker.POSE_CONNECTIONS
-              );
-            }
+          // ---------- LANDMARK SMOOTHING ----------
+
+          if (previousLandmarks.current) {
+
+            landmarks = landmarks.map((point, index) => ({
+
+              ...point,
+
+              x:
+                previousLandmarks.current[index].x * 0.75 +
+                point.x * 0.25,
+
+              y:
+                previousLandmarks.current[index].y * 0.75 +
+                point.y * 0.25,
+
+              z:
+                previousLandmarks.current[index].z * 0.75 +
+                point.z * 0.25,
+
+            }));
+
+          }
+
+          previousLandmarks.current = landmarks;
+
+          // ---------- DRAW ----------
+
+          const drawingUtils = new DrawingUtils(ctx);
+
+          drawingUtils.drawLandmarks(landmarks, {
+            radius: 4,
+          });
+
+          drawingUtils.drawConnectors(
+            landmarks,
+            PoseLandmarker.POSE_CONNECTIONS
+          );
+
+          // ---------- ANALYSIS ----------
+
+          if (
+            performance.now() -
+              lastUiUpdate.current >
+            400
+          ) {
+
+            const posture =
+              analyzePosture(landmarks);
+
+            setPosture(posture);
+
+            lastUiUpdate.current =
+              performance.now();
+
           }
         }
+      }
 
-        animationId = requestAnimationFrame(detect);
-      };
-
-      detect();
+      animationRef.current =
+        requestAnimationFrame(detect);
     }
 
-    runPoseDetection();
+    initialize();
 
-    return () => cancelAnimationFrame(animationId);
-  }, []);
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(
+          animationRef.current
+        );
+      }
+    };
+  }, [setPosture]);
 
   return (
     <div className="camera-section">
@@ -72,6 +141,11 @@ function Camera() {
         mirrored
         audio={false}
         className="camera"
+        videoConstraints={{
+          width: 1280,
+          height: 720,
+          facingMode: "user",
+        }}
       />
 
       <canvas
