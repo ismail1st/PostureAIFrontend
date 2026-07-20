@@ -1,0 +1,87 @@
+.illustration{
+
+    width:180px;
+    height:260px;
+
+    margin:20px auto;
+
+    position:relative;
+}
+
+.head{
+
+    width:50px;
+    height:50px;
+
+    border-radius:50%;
+
+    background:#38bdf8;
+
+    position:absolute;
+
+    left:65px;
+
+    top:0;
+}
+
+.neck{
+
+    width:8px;
+    height:25px;
+
+    background:white;
+
+    position:absolute;
+
+    left:86px;
+
+    top:48px;
+}
+
+.shoulders{
+
+    width:90px;
+    height:8px;
+
+    background:white;
+
+    position:absolute;
+
+    left:45px;
+
+    top:70px;
+
+    border-radius:20px;
+}
+
+.spine{
+
+    width:8px;
+    height:90px;
+
+    background:white;
+
+    position:absolute;
+
+    left:86px;
+
+    top:70px;
+
+    border-radius:20px;
+}
+
+.hips{
+
+    width:70px;
+    height:8px;
+
+    background:white;
+
+    position:absolute;
+
+    left:55px;
+
+    top:160px;
+
+    border-radius:20px;
+}

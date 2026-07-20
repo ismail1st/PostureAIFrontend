@@ -1,9 +1,10 @@
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Navbar from "./components/Navbar";
 import Camera from "./components/Camera";
 import ScoreCard from "./components/ScoreCard";
+import PostureAlert from "./components/PostureAlert";
 
 function App() {
 
@@ -17,9 +18,38 @@ function App() {
       "Keep your shoulders relaxed and lift your chin slightly.",
   });
 
+  const [isScanning, setIsScanning] = useState(true);
+  const [countdown, setCountdown] = useState(3);
+
+  useEffect(() => {
+
+    if (!isScanning) return;
+
+    if (countdown === 0) {
+
+      setIsScanning(false);
+
+      setTimeout(() => {
+        setCountdown(3);
+        setIsScanning(true);
+      }, 5000);
+
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setCountdown((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+
+  }, [countdown, isScanning]);
+
   return (
     <>
       <Navbar />
+
+      <PostureAlert posture={posture} />
 
       <main className="app">
 
@@ -37,9 +67,15 @@ function App() {
           </div>
 
           <div className="live-indicator">
+
             <span className="live-dot"></span>
-            Live Detection
+
+            {isScanning
+              ? `Scanning... ${countdown}`
+              : "Analysis Complete"}
+
           </div>
+
         </section>
 
         <section className="dashboard">
@@ -50,7 +86,10 @@ function App() {
               <h2>📷 Live Camera</h2>
             </div>
 
-            <Camera setPosture={setPosture} />
+            <Camera
+              setPosture={setPosture}
+              isScanning={isScanning}
+            />
 
           </div>
 

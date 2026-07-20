@@ -104,7 +104,7 @@ function Camera({ setPosture }) {
           if (
             performance.now() -
               lastUiUpdate.current >
-            400
+            3000
           ) {
 
             const posture =

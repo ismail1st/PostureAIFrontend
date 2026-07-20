@@ -7,6 +7,7 @@ export function analyzePosture(landmarks) {
   let spine = "Excellent";
 
   let recommendation = "Excellent posture.";
+  let issue = "None";
 
   const nose = landmarks[0];
 
@@ -20,8 +21,9 @@ export function analyzePosture(landmarks) {
   // SHOULDER ALIGNMENT
   // -----------------------------
 
-  const shoulderDiff =
-    Math.abs(leftShoulder.y - rightShoulder.y);
+  const shoulderDiff = Math.abs(
+    leftShoulder.y - rightShoulder.y
+  );
 
   if (shoulderDiff > 0.015) {
 
@@ -33,6 +35,7 @@ export function analyzePosture(landmarks) {
     score -= penalty;
 
     shoulders = "Uneven";
+    issue = "Rounded Shoulders";
 
     recommendation =
       "Keep both shoulders level.";
@@ -46,8 +49,9 @@ export function analyzePosture(landmarks) {
   const shoulderCenterX =
     (leftShoulder.x + rightShoulder.x) / 2;
 
-  const headOffset =
-    Math.abs(nose.x - shoulderCenterX);
+  const headOffset = Math.abs(
+    nose.x - shoulderCenterX
+  );
 
   if (headOffset > 0.03) {
 
@@ -59,6 +63,7 @@ export function analyzePosture(landmarks) {
     score -= penalty;
 
     neck = "Forward";
+    issue = "Forward Head";
 
     recommendation =
       "Keep your head centered.";
@@ -88,6 +93,7 @@ export function analyzePosture(landmarks) {
     score -= penalty;
 
     spine = "Leaning";
+    issue = "Slouching";
 
     recommendation =
       "Sit upright and straighten your back.";
@@ -95,7 +101,7 @@ export function analyzePosture(landmarks) {
   }
 
   // -----------------------------
-  // BONUS
+  // BONUS PENALTIES
   // -----------------------------
 
   if (
@@ -117,32 +123,41 @@ export function analyzePosture(landmarks) {
   }
 
   // -----------------------------
+  // LIMIT SCORE
+  // -----------------------------
 
   score = Math.round(score);
-
   score = Math.max(0, Math.min(score, 100));
 
   // -----------------------------
+  // STATUS
+  // -----------------------------
 
-  let status = "Excellent";
+  let status = "Excellent Posture";
 
   if (score < 90)
-    status = "Good";
+    status = "Good Posture";
 
   if (score < 75)
-    status = "Fair";
+    status = "Needs Improvement";
 
   if (score < 55)
-    status = "Poor";
+    status = "Bad Posture";
 
   if (score < 35)
-    status = "Very Poor";
+    status = "Critical Posture";
+
+  // -----------------------------
+  // RETURN
+  // -----------------------------
 
   return {
 
     score,
 
     status,
+
+    issue,
 
     neck,
 
