@@ -6,21 +6,21 @@
 
     right:20px;
 
-    width:280px;
+    width:240px;
 
     z-index:9999;
 
-    border-radius:16px;
+    background:rgba(15,23,42,.95);
 
-    padding:16px;
+    backdrop-filter:blur(20px);
 
-    background:rgba(24,24,27,.96);
+    border-radius:14px;
 
-    border-left:5px solid #ef4444;
+    border-left:4px solid #ef4444;
 
-    backdrop-filter:blur(16px);
+    padding:14px;
 
-    box-shadow:0 12px 30px rgba(0,0,0,.35);
+    box-shadow:0 12px 25px rgba(0,0,0,.35);
 
     animation:slideIn .3s ease;
 }
@@ -33,85 +33,76 @@
 
     align-items:center;
 
-    margin-bottom:12px;
+    margin-bottom:10px;
 }
 
 .alert-header h2{
 
     margin:0;
 
-    color:#ef4444;
+    font-size:15px;
 
-    font-size:18px;
+    color:#ef4444;
 }
 
 .alert-header span{
 
-    background:#ef4444;
+    display:none;
+}
 
-    color:white;
+.alert-body{
 
-    font-size:11px;
+    display:flex;
 
-    padding:4px 10px;
+    flex-direction:column;
 
-    border-radius:999px;
-
-    font-weight:600;
+    gap:10px;
 }
 
 .issue{
 
-    margin-bottom:12px;
-
-    text-align:left;
+    margin:0;
 }
 
 .issue h3{
 
-    margin:0 0 4px;
-
-    color:#9ca3af;
-
-    font-size:12px;
+    display:none;
 }
 
 .issue h2{
 
+    font-size:17px;
+
+    color:#38bdf8;
+
     margin:0;
-
-    color:white;
-
-    font-size:20px;
 }
 
 .recommendation{
 
-    margin-top:12px;
+    margin:0;
 
-    padding-top:12px;
+    padding:0;
 
-    border-top:1px solid rgba(255,255,255,.08);
+    border:none;
+
+    background:none;
 }
 
 .recommendation h3{
 
-    margin:0 0 6px;
-
-    font-size:13px;
-
-    color:#38bdf8;
+    display:none;
 }
 
 .recommendation p{
 
-    margin:0;
-
-    color:#d1d5db;
-
     font-size:13px;
 
-    line-height:1.5;
+    color:#cbd5e1;
+
+    line-height:1.4;
+
+    margin:0;
 }
 
 @keyframes slideIn{

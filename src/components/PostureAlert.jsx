@@ -3,7 +3,7 @@ import PostureIllustration from "./PostureIllustration";
 
 function PostureAlert({ posture }) {
 
-  if (posture.score >= 80) return null;
+  if (!posture || posture.issue === "None") return null;
 
   return (
     <div className="posture-alert">

@@ -1,87 +1,120 @@
 .illustration{
 
-    width:180px;
-    height:260px;
+    display:flex;
 
-    margin:20px auto;
+    justify-content:center;
 
-    position:relative;
+    align-items:center;
+
+    margin:20px 0;
 }
 
-.head{
+.coach-svg{
 
-    width:50px;
-    height:50px;
+    width:170px;
 
-    border-radius:50%;
+    height:auto;
 
-    background:#38bdf8;
-
-    position:absolute;
-
-    left:65px;
-
-    top:0;
+    overflow:visible;
 }
 
-.neck{
+/* Smooth transitions */
 
-    width:8px;
-    height:25px;
+#head,
+#body,
+#legs{
 
-    background:white;
+    transition:0.5s;
 
-    position:absolute;
-
-    left:86px;
-
-    top:48px;
+    transform-box:fill-box;
 }
 
-.shoulders{
+/* =========================
+   FORWARD HEAD
+========================= */
 
-    width:90px;
-    height:8px;
+.forward-head #head{
 
-    background:white;
+    transform-origin:center;
 
-    position:absolute;
-
-    left:45px;
-
-    top:70px;
-
-    border-radius:20px;
+    animation:headFix 1.2s ease-in-out infinite alternate;
 }
 
-.spine{
+@keyframes headFix{
 
-    width:8px;
-    height:90px;
+from{
 
-    background:white;
+transform:translateX(20px);
 
-    position:absolute;
-
-    left:86px;
-
-    top:70px;
-
-    border-radius:20px;
 }
 
-.hips{
+to{
 
-    width:70px;
-    height:8px;
+transform:translateX(0);
 
-    background:white;
+}
 
-    position:absolute;
+}
 
-    left:55px;
+/* =========================
+   SLOUCHING
+========================= */
 
-    top:160px;
+.slouching #body{
 
-    border-radius:20px;
+    transform-origin:60px 45px;
+
+    animation:spineFix 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes spineFix{
+
+from{
+
+transform:rotate(15deg);
+
+}
+
+to{
+
+transform:rotate(0deg);
+
+}
+
+}
+
+/* =========================
+   ROUNDED SHOULDERS
+========================= */
+
+.rounded-shoulders #body{
+
+    transform-origin:58px 45px;
+
+    animation:shoulderFix 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes shoulderFix{
+
+from{
+
+transform:rotate(10deg);
+
+}
+
+to{
+
+transform:rotate(0deg);
+
+}
+
+}
+
+/* Glow */
+
+.coach-svg path{
+
+    fill:#38bdf8;
+
+    filter:drop-shadow(0 0 8px rgba(56,189,248,.5));
 }

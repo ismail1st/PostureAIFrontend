@@ -1,12 +1,14 @@
 import "./App.css";
 import { useState, useEffect } from "react";
 
+import Login from "./components/Login";
 import Navbar from "./components/Navbar";
 import Camera from "./components/Camera";
 import ScoreCard from "./components/ScoreCard";
 import PostureAlert from "./components/PostureAlert";
 
 function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
 
   const [posture, setPosture] = useState({
     score: 92,
@@ -22,11 +24,9 @@ function App() {
   const [countdown, setCountdown] = useState(3);
 
   useEffect(() => {
-
     if (!isScanning) return;
 
     if (countdown === 0) {
-
       setIsScanning(false);
 
       setTimeout(() => {
@@ -42,8 +42,11 @@ function App() {
     }, 1000);
 
     return () => clearTimeout(timer);
-
   }, [countdown, isScanning]);
+
+  if (!loggedIn) {
+    return <Login onLogin={() => setLoggedIn(true)} />;
+  }
 
   return (
     <>
@@ -52,7 +55,6 @@ function App() {
       <PostureAlert posture={posture} />
 
       <main className="app">
-
         <section className="hero">
           <div>
             <h1>
@@ -67,21 +69,16 @@ function App() {
           </div>
 
           <div className="live-indicator">
-
             <span className="live-dot"></span>
 
             {isScanning
               ? `Scanning... ${countdown}`
               : "Analysis Complete"}
-
           </div>
-
         </section>
 
         <section className="dashboard">
-
           <div className="camera-panel">
-
             <div className="panel-header">
               <h2>📷 Live Camera</h2>
             </div>
@@ -90,23 +87,18 @@ function App() {
               setPosture={setPosture}
               isScanning={isScanning}
             />
-
           </div>
 
           <div className="analysis-panel">
-
             <div className="panel-header">
               <h2>🤖 AI Analysis</h2>
             </div>
 
             <ScoreCard posture={posture} />
-
           </div>
-
         </section>
 
         <section className="stats-panel">
-
           <div className="stat">
             <h3>Session Time</h3>
             <p>00:00</p>
@@ -126,9 +118,7 @@ function App() {
             <h3>FPS</h3>
             <p>30</p>
           </div>
-
         </section>
-
       </main>
     </>
   );

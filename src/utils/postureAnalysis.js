@@ -6,97 +6,76 @@ export function analyzePosture(landmarks) {
   let shoulders = "Excellent";
   let spine = "Excellent";
 
-  let recommendation = "Excellent posture.";
   let issue = "None";
+  let recommendation = "Excellent posture.";
 
   const nose = landmarks[0];
 
   const leftShoulder = landmarks[11];
   const rightShoulder = landmarks[12];
 
-  const leftHip = landmarks[23];
-  const rightHip = landmarks[24];
-
   // -----------------------------
-  // SHOULDER ALIGNMENT
+  // MIDPOINTS
   // -----------------------------
 
-  const shoulderDiff = Math.abs(
+  const shoulderCenter = {
+    x: (leftShoulder.x + rightShoulder.x) / 2,
+    y: (leftShoulder.y + rightShoulder.y) / 2,
+  };
+
+  // -----------------------------
+  // FORWARD HEAD
+  // -----------------------------
+
+  const headOffset = Math.abs(
+    nose.x - shoulderCenter.x
+  );
+
+  if (headOffset > 0.06) {
+
+    neck = "Forward";
+
+    score -= Math.min(
+      (headOffset - 0.06) * 250,
+      20
+    );
+
+  }
+
+  // -----------------------------
+  // UNEVEN SHOULDERS
+  // -----------------------------
+
+  const shoulderDifference = Math.abs(
     leftShoulder.y - rightShoulder.y
   );
 
-  if (shoulderDiff > 0.015) {
-
-    const penalty = Math.min(
-      shoulderDiff * 400,
-      25
-    );
-
-    score -= penalty;
+  if (shoulderDifference > 0.045) {
 
     shoulders = "Uneven";
-    issue = "Rounded Shoulders";
 
-    recommendation =
-      "Keep both shoulders level.";
+    score -= Math.min(
+      (shoulderDifference - 0.045) * 500,
+      15
+    );
 
   }
 
   // -----------------------------
-  // HEAD POSITION
+  // SLOUCHING
   // -----------------------------
 
-  const shoulderCenterX =
-    (leftShoulder.x + rightShoulder.x) / 2;
+  const headDrop =
+    nose.y - shoulderCenter.y;
 
-  const headOffset = Math.abs(
-    nose.x - shoulderCenterX
-  );
-
-  if (headOffset > 0.03) {
-
-    const penalty = Math.min(
-      headOffset * 350,
-      30
-    );
-
-    score -= penalty;
-
-    neck = "Forward";
-    issue = "Forward Head";
-
-    recommendation =
-      "Keep your head centered.";
-
-  }
-
-  // -----------------------------
-  // SPINE
-  // -----------------------------
-
-  const shoulderCenterY =
-    (leftShoulder.y + rightShoulder.y) / 2;
-
-  const hipCenterY =
-    (leftHip.y + rightHip.y) / 2;
-
-  const torsoHeight =
-    hipCenterY - shoulderCenterY;
-
-  if (torsoHeight < 0.28) {
-
-    const penalty = Math.min(
-      (0.28 - torsoHeight) * 250,
-      35
-    );
-
-    score -= penalty;
+  if (headDrop > 0.18) {
 
     spine = "Leaning";
-    issue = "Slouching";
 
-    recommendation =
-      "Sit upright and straighten your back.";
+    score -= Math.min(
+      (headDrop - 0.18) * 250,
+      30
+    );
 
   }
 
@@ -109,16 +88,65 @@ export function analyzePosture(landmarks) {
     shoulders === "Uneven"
   ) {
 
-    score -= 10;
+    score -= 5;
 
   }
 
   if (
-    spine === "Leaning" &&
-    shoulders === "Uneven"
+    shoulders === "Uneven" &&
+    spine === "Leaning"
   ) {
 
-    score -= 10;
+    score -= 5;
+
+  }
+
+  if (
+    neck === "Forward" &&
+    spine === "Leaning"
+  ) {
+
+    score -= 5;
+
+  }
+
+  // -----------------------------
+  // ISSUE PRIORITY
+  // -----------------------------
+
+  if (spine === "Leaning") {
+
+    issue = "Slouching";
+
+    recommendation =
+      "Sit upright and lift your chest.";
+
+  }
+
+  else if (shoulders === "Uneven") {
+
+    issue = "Rounded Shoulders";
+
+    recommendation =
+      "Keep both shoulders level.";
+
+  }
+
+  else if (neck === "Forward") {
+
+    issue = "Forward Head";
+
+    recommendation =
+      "Bring your head back over your shoulders.";
+
+  }
+
+  else {
+
+    issue = "None";
+
+    recommendation =
+      "Excellent posture. Keep it up!";
 
   }
 
@@ -127,7 +155,11 @@ export function analyzePosture(landmarks) {
   // -----------------------------
 
   score = Math.round(score);
-  score = Math.max(0, Math.min(score, 100));
+
+  score = Math.max(
+    0,
+    Math.min(score, 100)
+  );
 
   // -----------------------------
   // STATUS
